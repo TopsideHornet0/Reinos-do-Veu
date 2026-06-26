@@ -1,0 +1,25 @@
+# Build do Maven
+target/
+*.class
+
+# Banco local H2
+data/
+*.mv.db
+*.trace.db
+
+# Logs
+logs/
+*.log
+
+# Arquivos de ambiente/senhas
+.env
+application-local.properties
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

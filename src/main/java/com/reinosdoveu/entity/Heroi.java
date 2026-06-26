@@ -1,0 +1,35 @@
+package com.reinosdoveu.entity;
+
+import com.reinosdoveu.enums.ClasseHeroi;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Heroi {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nome;
+
+    @Enumerated(EnumType.STRING)
+    private ClasseHeroi classe;
+
+    private int nivel;
+    private int xp;
+    private int ouro;
+
+    private int vidaMaxima;
+    private int vidaAtual;
+
+    private int forca;
+    private int agilidade;
+    private int inteligencia;
+    private int carisma;
+    private int defesa;
+}
