@@ -27,4 +27,9 @@ public class HeroiController {
     public List<HeroiResponse> listar() {
         return heroiService.listar();
     }
+
+    @PostMapping("/{heroiId}/descansar")
+    public HeroiResponse descansar(@PathVariable Long heroiId) {
+        return heroiService.descansar(heroiId);
+    }
 }

@@ -13,4 +13,8 @@ public class IniciarCombateRequest {
 
     @NotNull
     private Long criaturaId;
+
+    private Long cidadeId;
+
+    private Long missaoId;
 }

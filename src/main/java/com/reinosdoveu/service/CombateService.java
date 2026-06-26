@@ -3,6 +3,7 @@ package com.reinosdoveu.service;
 import com.reinosdoveu.dto.AcaoCombateRequest;
 import com.reinosdoveu.dto.CombateResponse;
 import com.reinosdoveu.dto.IniciarCombateRequest;
+import com.reinosdoveu.dto.ProgressoResultadoResponse;
 import com.reinosdoveu.entity.Combate;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Heroi;
@@ -21,17 +22,20 @@ public class CombateService {
     private final CombateRepository combateRepository;
     private final HeroiRepository heroiRepository;
     private final CriaturaRepository criaturaRepository;
+    private final ProgressoService progressoService;
 
     private final Random random = new Random();
 
     public CombateService(
             CombateRepository combateRepository,
             HeroiRepository heroiRepository,
-            CriaturaRepository criaturaRepository
+            CriaturaRepository criaturaRepository,
+            ProgressoService progressoService
     ) {
         this.combateRepository = combateRepository;
         this.heroiRepository = heroiRepository;
         this.criaturaRepository = criaturaRepository;
+        this.progressoService = progressoService;
     }
 
     public CombateResponse iniciar(IniciarCombateRequest request) {
@@ -45,21 +49,29 @@ public class CombateService {
                     + criatura.getNivelRecomendado());
         }
 
+        if (heroi.getVidaAtual() <= 1) {
+            throw new RuntimeException("Seu herói está muito ferido para iniciar um combate. Use o endpoint de descansar primeiro.");
+        }
+
         Combate combate = new Combate();
         combate.setHeroiId(heroi.getId());
         combate.setCriaturaId(criatura.getId());
+        combate.setCidadeId(request.getCidadeId());
+        combate.setMissaoId(request.getMissaoId());
         combate.setNomeHeroi(heroi.getNome());
         combate.setNomeCriatura(criatura.getNome());
         combate.setVidaHeroi(heroi.getVidaAtual());
         combate.setVidaCriatura(criatura.getVidaMaxima());
         combate.setTurnoAtual(1);
-        combate.setTurnosMaximos(3);
+        combate.setTurnosMaximos(calcularTurnosMaximos(criatura));
         combate.setStatus(StatusCombate.EM_ANDAMENTO);
 
         Combate salvo = combateRepository.save(combate);
 
         String mensagem = "Combate iniciado contra " + criatura.getNome()
-                + ". Você tem 3 movimentos para vencer.";
+                + ". Você tem "
+                + combate.getTurnosMaximos()
+                + " movimentos para vencer.";
 
         return new CombateResponse(salvo, mensagem, 0, 0, heroi.getNivel());
     }
@@ -102,7 +114,10 @@ public class CombateService {
             int cura = numeroAleatorio(15, 25);
             int novaVida = Math.min(combate.getVidaHeroi() + cura, heroi.getVidaMaxima());
             combate.setVidaHeroi(novaVida);
-            mensagem.append("Você usou uma poção e recuperou ").append(cura).append(" de vida. ");
+
+            mensagem.append("Você usou uma poção e recuperou ")
+                    .append(cura)
+                    .append(" de vida. ");
         }
 
         if (combate.getVidaCriatura() <= 0) {
@@ -112,11 +127,16 @@ public class CombateService {
         executarContraAtaqueCriatura(combate, criatura, heroi, defendendo, mensagem);
 
         if (combate.getVidaHeroi() <= 0) {
-            return finalizarDerrota(combate, heroi, mensagem.append("Você caiu em combate."));
+            mensagem.append("Você caiu em combate.");
+            return finalizarDerrota(combate, heroi, mensagem);
         }
 
         if (combate.getTurnoAtual() >= combate.getTurnosMaximos()) {
-            return finalizarDerrota(combate, heroi, mensagem.append("Os 3 movimentos acabaram e a criatura ainda está de pé."));
+            mensagem.append("Os movimentos acabaram e ")
+                    .append(criatura.getNome())
+                    .append(" ainda está de pé. A missão falhou.");
+
+            return finalizarDerrota(combate, heroi, mensagem);
         }
 
         combate.setTurnoAtual(combate.getTurnoAtual() + 1);
@@ -136,10 +156,10 @@ public class CombateService {
     }
 
     private void executarAtaqueNormal(Combate combate, Heroi heroi, Criatura criatura, StringBuilder mensagem) {
-        int chance = 70;
+        int chance = 75;
 
         if (acertou(chance)) {
-            int dano = Math.max(1, heroi.getForca() + numeroAleatorio(1, 8) - criatura.getDefesa());
+            int dano = Math.max(1, heroi.getForca() + numeroAleatorio(2, 9) - criatura.getDefesa());
             combate.setVidaCriatura(Math.max(0, combate.getVidaCriatura() - dano));
 
             mensagem.append("Você acertou um ataque e causou ")
@@ -151,10 +171,10 @@ public class CombateService {
     }
 
     private void executarAtaqueForte(Combate combate, Heroi heroi, Criatura criatura, StringBuilder mensagem) {
-        int chance = 45;
+        int chance = 55;
 
         if (acertou(chance)) {
-            int dano = Math.max(1, heroi.getForca() + numeroAleatorio(8, 16) - criatura.getDefesa());
+            int dano = Math.max(1, heroi.getForca() + numeroAleatorio(8, 18) - criatura.getDefesa());
             combate.setVidaCriatura(Math.max(0, combate.getVidaCriatura() - dano));
 
             mensagem.append("Você acertou um ATAQUE FORTE e causou ")
@@ -176,7 +196,7 @@ public class CombateService {
             int dano = Math.max(1, criatura.getAtaque() + numeroAleatorio(1, 6) - heroi.getDefesa());
 
             if (defendendo) {
-                dano = dano / 2;
+                dano = Math.max(1, dano / 2);
             }
 
             combate.setVidaHeroi(Math.max(0, combate.getVidaHeroi() - dano));
@@ -212,6 +232,17 @@ public class CombateService {
         heroi.setNivel(novoNivel);
 
         heroiRepository.save(heroi);
+
+        ProgressoResultadoResponse progresso = null;
+
+        if (combate.getCidadeId() != null && combate.getMissaoId() != null) {
+            progresso = progressoService.registrarVitoriaMissao(
+                    heroi.getId(),
+                    combate.getCidadeId(),
+                    combate.getMissaoId()
+            );
+        }
+
         Combate salvo = combateRepository.save(combate);
 
         mensagem.append("Você derrotou ")
@@ -225,7 +256,7 @@ public class CombateService {
         if (novoNivel > nivelAnterior) {
             mensagem.append("Você subiu para o nível ")
                     .append(novoNivel)
-                    .append("!");
+                    .append("! ");
         }
 
         return new CombateResponse(
@@ -233,7 +264,8 @@ public class CombateService {
                 mensagem.toString(),
                 xpGanho,
                 ouroGanho,
-                heroi.getNivel()
+                heroi.getNivel(),
+                progresso
         );
     }
 
@@ -247,6 +279,16 @@ public class CombateService {
         heroi.setVidaAtual(Math.max(1, combate.getVidaHeroi()));
         heroiRepository.save(heroi);
 
+        ProgressoResultadoResponse progresso = null;
+
+        if (combate.getCidadeId() != null && combate.getMissaoId() != null) {
+            progresso = progressoService.registrarDerrotaMissao(
+                    heroi.getId(),
+                    combate.getCidadeId(),
+                    combate.getMissaoId()
+            );
+        }
+
         Combate salvo = combateRepository.save(combate);
 
         return new CombateResponse(
@@ -254,7 +296,8 @@ public class CombateService {
                 mensagem.toString(),
                 0,
                 0,
-                heroi.getNivel()
+                heroi.getNivel(),
+                progresso
         );
     }
 
@@ -275,6 +318,13 @@ public class CombateService {
 
     private int numeroAleatorio(int minimo, int maximo) {
         return random.nextInt(maximo - minimo + 1) + minimo;
+    }
+
+    private int calcularTurnosMaximos(Criatura criatura) {
+        if (criatura.getNivelRecomendado() <= 2) return 5;
+        if (criatura.getNivelRecomendado() <= 4) return 6;
+        if (criatura.getNivelRecomendado() <= 6) return 7;
+        return 8;
     }
 
     private int calcularNivelPorXp(int xp) {

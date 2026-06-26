@@ -41,6 +41,16 @@ public class HeroiService {
                 .toList();
     }
 
+    public HeroiResponse descansar(Long heroiId) {
+        Heroi heroi = buscarEntidadePorId(heroiId);
+
+        heroi.setVidaAtual(heroi.getVidaMaxima());
+
+        Heroi salvo = heroiRepository.save(heroi);
+
+        return new HeroiResponse(salvo);
+    }
+
     public Heroi buscarEntidadePorId(Long id) {
         return heroiRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Herói não encontrado com ID: " + id));

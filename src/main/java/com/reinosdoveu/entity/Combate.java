@@ -16,15 +16,23 @@ public class Combate {
     private Long id;
 
     private Long heroiId;
+
     private Long criaturaId;
 
+    private Long cidadeId;
+
+    private Long missaoId;
+
     private String nomeHeroi;
+
     private String nomeCriatura;
 
     private int vidaHeroi;
+
     private int vidaCriatura;
 
     private int turnoAtual;
+
     private int turnosMaximos;
 
     @Enumerated(EnumType.STRING)
