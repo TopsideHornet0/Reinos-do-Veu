@@ -10,30 +10,44 @@ import lombok.Setter;
 public class HeroiResponse {
 
     private Long id;
+
+    private Long jogadorId;
+
     private String nome;
+
     private ClasseHeroi classe;
 
     private int nivel;
+
     private int xp;
+
     private int ouro;
 
     private int vidaMaxima;
+
     private int vidaAtual;
 
     private int manaMaxima;
+
     private int manaAtual;
 
     private int forca;
+
     private int agilidade;
+
     private int inteligencia;
+
     private int carisma;
+
     private int defesa;
 
     private int poderMagico;
+
     private int resistenciaMagica;
 
     public HeroiResponse(Heroi heroi) {
         this.id = heroi.getId();
+        this.jogadorId = heroi.getJogadorId();
         this.nome = heroi.getNome();
         this.classe = heroi.getClasse();
         this.nivel = heroi.getNivel();

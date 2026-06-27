@@ -3,6 +3,7 @@ package com.reinosdoveu.dto;
 import com.reinosdoveu.enums.ClasseHeroi;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,9 +11,12 @@ import lombok.Setter;
 @Setter
 public class HeroiRequest {
 
-    @NotBlank
+    private Long jogadorId;
+
+    @NotBlank(message = "O nome do herói é obrigatório.")
+    @Size(min = 3, max = 40, message = "O nome do herói deve ter entre 3 e 40 caracteres.")
     private String nome;
 
-    @NotNull
+    @NotNull(message = "A classe do herói é obrigatória. Use: CAVALEIRO, LADINO, MAGO, BARDO ou CLERIGO.")
     private ClasseHeroi classe;
 }

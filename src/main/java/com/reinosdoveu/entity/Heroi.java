@@ -15,6 +15,8 @@ public class Heroi {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long jogadorId;
+
     private String nome;
 
     @Enumerated(EnumType.STRING)
