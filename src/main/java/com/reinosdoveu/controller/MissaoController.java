@@ -18,8 +18,11 @@ public class MissaoController {
     }
 
     @GetMapping("/{missaoId}")
-    public MissaoResponse buscarPorId(@PathVariable Long missaoId) {
-        return missaoService.buscarPorId(missaoId);
+    public MissaoResponse buscarPorId(
+            @PathVariable Long missaoId,
+            @RequestParam(required = false) Long heroiId
+    ) {
+        return missaoService.buscarPorId(missaoId, heroiId);
     }
 
     @PostMapping("/{missaoId}/iniciar-combate")

@@ -8,7 +8,9 @@ import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.entity.Missao;
+import com.reinosdoveu.entity.ProgressoCidade;
 import com.reinosdoveu.entity.ProgressoMissao;
+import com.reinosdoveu.enums.StatusProgressoMissao;
 import com.reinosdoveu.repository.CidadeRepository;
 import com.reinosdoveu.repository.CriaturaRepository;
 import com.reinosdoveu.repository.HeroiRepository;
@@ -57,9 +59,27 @@ public class MissaoService {
                 .toList();
     }
 
-    public MissaoResponse buscarPorId(Long missaoId) {
+    public List<MissaoResponse> listarDisponiveisDoHeroi(Long heroiId) {
+        Heroi heroi = buscarHeroi(heroiId);
+
+        Cidade cidadeAtual = encontrarCidadeAtualDoHeroi(heroi);
+
+        if (cidadeAtual == null) {
+            return List.of();
+        }
+
+        return missaoRepository.findByCidadeId(cidadeAtual.getId())
+                .stream()
+                .map(missao -> converterParaResponse(missao, heroiId))
+                .filter(MissaoResponse::isDisponivel)
+                .filter(response -> !response.isBloqueada())
+                .filter(response -> !response.isConcluida())
+                .toList();
+    }
+
+    public MissaoResponse buscarPorId(Long missaoId, Long heroiId) {
         Missao missao = buscarMissao(missaoId);
-        return converterParaResponse(missao, null);
+        return converterParaResponse(missao, heroiId);
     }
 
     public CombateResponse iniciarCombateDaMissao(Long missaoId, IniciarMissaoRequest request) {
@@ -80,17 +100,128 @@ public class MissaoService {
         return combateService.iniciar(combateRequest);
     }
 
+    private Cidade encontrarCidadeAtualDoHeroi(Heroi heroi) {
+        List<Cidade> cidades = cidadeRepository.findAllByOrderByNivelMinimoAsc();
+
+        Cidade ultimaCidadeDesbloqueada = null;
+
+        for (Cidade cidade : cidades) {
+            boolean desbloqueada = progressoService.cidadeDesbloqueada(heroi, cidade);
+
+            if (!desbloqueada) {
+                continue;
+            }
+
+            ultimaCidadeDesbloqueada = cidade;
+
+            ProgressoCidade progressoCidade = progressoService.buscarOuCriarProgressoCidade(
+                    heroi.getId(),
+                    cidade.getId()
+            );
+
+            if (!progressoCidade.isCidadeConcluida()) {
+                return cidade;
+            }
+        }
+
+        return ultimaCidadeDesbloqueada;
+    }
+
     private MissaoResponse converterParaResponse(Missao missao, Long heroiId) {
         Cidade cidade = buscarCidade(missao.getCidadeId());
         Criatura criatura = buscarCriatura(missao.getCriaturaId());
 
+        Heroi heroi = null;
         ProgressoMissao progressoMissao = null;
 
         if (heroiId != null) {
+            heroi = buscarHeroi(heroiId);
             progressoMissao = progressoService.buscarProgressoMissao(heroiId, missao.getId());
         }
 
-        return new MissaoResponse(missao, cidade, criatura, progressoMissao);
+        MissaoResponse response = new MissaoResponse(missao, cidade, criatura, progressoMissao);
+
+        aplicarDisponibilidade(response, heroi, cidade, missao, progressoMissao);
+
+        return response;
+    }
+
+    private void aplicarDisponibilidade(
+            MissaoResponse response,
+            Heroi heroi,
+            Cidade cidade,
+            Missao missao,
+            ProgressoMissao progressoMissao
+    ) {
+        if (heroi == null) {
+            bloquear(
+                    response,
+                    "Informe o heroiId na URL para validar se essa missão está disponível para o herói."
+            );
+            return;
+        }
+
+        if (!progressoService.cidadeDesbloqueada(heroi, cidade)) {
+            bloquear(
+                    response,
+                    "Cidade bloqueada. Para acessar "
+                            + cidade.getNome()
+                            + ", conclua a cidade anterior e alcance o nível "
+                            + cidade.getNivelMinimo()
+                            + "."
+            );
+            return;
+        }
+
+        if (heroi.getNivel() < missao.getNivelRecomendado()) {
+            bloquear(
+                    response,
+                    "Missão bloqueada. Seu herói está no nível "
+                            + heroi.getNivel()
+                            + ", mas essa missão recomenda nível "
+                            + missao.getNivelRecomendado()
+                            + "."
+            );
+            return;
+        }
+
+        if (progressoMissao != null && progressoMissao.getStatus() == StatusProgressoMissao.CONCLUIDA) {
+            response.setDisponivel(false);
+            response.setBloqueada(false);
+            response.setMotivoBloqueio("Missão já concluída por esse herói.");
+            return;
+        }
+
+        if (missao.isMissaoFinal()) {
+            ProgressoCidade progressoCidade = progressoService.buscarOuCriarProgressoCidade(
+                    heroi.getId(),
+                    cidade.getId()
+            );
+
+            if (!progressoCidade.isCidadeConcluida()) {
+                bloquear(
+                        response,
+                        "Missão final bloqueada. Vença "
+                                + progressoCidade.getMissoesNecessarias()
+                                + " missões em "
+                                + cidade.getNome()
+                                + " antes de enfrentar "
+                                + response.getCriaturaNome()
+                                + "."
+                );
+                return;
+            }
+        }
+
+        response.setDisponivel(true);
+        response.setBloqueada(false);
+        response.setMotivoBloqueio(null);
+    }
+
+    private void bloquear(MissaoResponse response, String motivo) {
+        response.setDisponivel(false);
+        response.setBloqueada(true);
+        response.setMotivoBloqueio(motivo);
     }
 
     private void validarNivelMissao(Heroi heroi, Missao missao) {

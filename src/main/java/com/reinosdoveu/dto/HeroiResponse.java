@@ -20,11 +20,17 @@ public class HeroiResponse {
     private int vidaMaxima;
     private int vidaAtual;
 
+    private int manaMaxima;
+    private int manaAtual;
+
     private int forca;
     private int agilidade;
     private int inteligencia;
     private int carisma;
     private int defesa;
+
+    private int poderMagico;
+    private int resistenciaMagica;
 
     public HeroiResponse(Heroi heroi) {
         this.id = heroi.getId();
@@ -33,12 +39,20 @@ public class HeroiResponse {
         this.nivel = heroi.getNivel();
         this.xp = heroi.getXp();
         this.ouro = heroi.getOuro();
+
         this.vidaMaxima = heroi.getVidaMaxima();
         this.vidaAtual = heroi.getVidaAtual();
+
+        this.manaMaxima = heroi.getManaMaxima();
+        this.manaAtual = heroi.getManaAtual();
+
         this.forca = heroi.getForca();
         this.agilidade = heroi.getAgilidade();
         this.inteligencia = heroi.getInteligencia();
         this.carisma = heroi.getCarisma();
         this.defesa = heroi.getDefesa();
+
+        this.poderMagico = heroi.getPoderMagico();
+        this.resistenciaMagica = heroi.getResistenciaMagica();
     }
 }

@@ -1,6 +1,7 @@
 package com.reinosdoveu.dto;
 
 import com.reinosdoveu.entity.Criatura;
+import com.reinosdoveu.enums.Elemento;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,6 +19,9 @@ public class CriaturaResponse {
     private int xpRecompensa;
     private int ouroRecompensa;
 
+    private Elemento fraqueza;
+    private Elemento resistencia;
+
     public CriaturaResponse(Criatura criatura) {
         this.id = criatura.getId();
         this.nome = criatura.getNome();
@@ -28,5 +32,7 @@ public class CriaturaResponse {
         this.chanceAcerto = criatura.getChanceAcerto();
         this.xpRecompensa = criatura.getXpRecompensa();
         this.ouroRecompensa = criatura.getOuroRecompensa();
+        this.fraqueza = criatura.getFraqueza();
+        this.resistencia = criatura.getResistencia();
     }
 }

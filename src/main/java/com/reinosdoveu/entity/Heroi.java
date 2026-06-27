@@ -27,9 +27,15 @@ public class Heroi {
     private int vidaMaxima;
     private int vidaAtual;
 
+    private int manaMaxima;
+    private int manaAtual;
+
     private int forca;
     private int agilidade;
     private int inteligencia;
     private int carisma;
     private int defesa;
+
+    private int poderMagico;
+    private int resistenciaMagica;
 }

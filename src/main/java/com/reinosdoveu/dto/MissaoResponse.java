@@ -44,6 +44,10 @@ public class MissaoResponse {
 
     private boolean disponivel;
 
+    private boolean bloqueada;
+
+    private String motivoBloqueio;
+
     private int tentativas;
 
     private int vitorias;
@@ -79,6 +83,9 @@ public class MissaoResponse {
 
         this.finalBom = missao.getFinalBom();
         this.finalRuim = missao.getFinalRuim();
+
+        this.bloqueada = false;
+        this.motivoBloqueio = null;
 
         if (progressoMissao != null) {
             this.statusProgresso = progressoMissao.getStatus().name();

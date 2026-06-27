@@ -1,8 +1,10 @@
 package com.reinosdoveu.controller;
 
 import com.reinosdoveu.dto.AcaoCombateRequest;
+import com.reinosdoveu.dto.CombateEstadoResponse;
 import com.reinosdoveu.dto.CombateResponse;
 import com.reinosdoveu.dto.IniciarCombateRequest;
+import com.reinosdoveu.dto.UsarHabilidadeRequest;
 import com.reinosdoveu.service.CombateService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -22,11 +24,24 @@ public class CombateController {
         return combateService.iniciar(request);
     }
 
+    @GetMapping("/{combateId}")
+    public CombateEstadoResponse buscarEstado(@PathVariable Long combateId) {
+        return combateService.buscarEstado(combateId);
+    }
+
     @PostMapping("/{combateId}/acao")
     public CombateResponse executarAcao(
             @PathVariable Long combateId,
             @RequestBody @Valid AcaoCombateRequest request
     ) {
         return combateService.executarAcao(combateId, request);
+    }
+
+    @PostMapping("/{combateId}/habilidade")
+    public CombateResponse usarHabilidade(
+            @PathVariable Long combateId,
+            @RequestBody @Valid UsarHabilidadeRequest request
+    ) {
+        return combateService.usarHabilidade(combateId, request);
     }
 }

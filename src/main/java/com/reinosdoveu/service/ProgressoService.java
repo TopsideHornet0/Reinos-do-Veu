@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProgressoService {
@@ -95,19 +94,32 @@ public class ProgressoService {
         if (jaConcluida) {
             throw new RuntimeException("Essa missão já foi concluída por esse herói. Escolha outra missão da cidade.");
         }
+
+        if (missao.isMissaoFinal()) {
+            ProgressoCidade progressoCidade = buscarOuCriarProgressoCidade(
+                    heroiId,
+                    missao.getCidadeId()
+            );
+
+            if (!progressoCidade.isCidadeConcluida()) {
+                throw new RuntimeException("Missão final bloqueada. Vença "
+                        + progressoCidade.getMissoesNecessarias()
+                        + " missões nesta cidade antes de enfrentar o desafio final.");
+            }
+        }
     }
 
     public ProgressoResultadoResponse registrarVitoriaMissao(Long heroiId, Long cidadeId, Long missaoId) {
         ProgressoMissao progressoMissao = buscarOuCriarProgressoMissao(heroiId, cidadeId, missaoId);
 
-        if (progressoMissao.getStatus() == StatusProgressoMissao.CONCLUIDA) {
-            ProgressoCidade progressoCidadeAtual = buscarOuCriarProgressoCidade(heroiId, cidadeId);
+        ProgressoCidade progressoCidade = buscarOuCriarProgressoCidade(heroiId, cidadeId);
 
+        if (progressoMissao.getStatus() == StatusProgressoMissao.CONCLUIDA) {
             return new ProgressoResultadoResponse(
                     "Essa missão já estava concluída. O progresso da cidade não foi aumentado novamente.",
-                    progressoCidadeAtual.getMissoesVencidas(),
-                    progressoCidadeAtual.getMissoesNecessarias(),
-                    progressoCidadeAtual.isCidadeConcluida(),
+                    progressoCidade.getMissoesVencidas(),
+                    progressoCidade.getMissoesNecessarias(),
+                    progressoCidade.isCidadeConcluida(),
                     null,
                     null
             );
@@ -118,14 +130,23 @@ public class ProgressoService {
         progressoMissao.setVitorias(progressoMissao.getVitorias() + 1);
         progressoMissaoRepository.save(progressoMissao);
 
-        ProgressoCidade progressoCidade = buscarOuCriarProgressoCidade(heroiId, cidadeId);
-        progressoCidade.setMissoesVencidas(progressoCidade.getMissoesVencidas() + 1);
+        boolean cidadeJaEstavaConcluida = progressoCidade.isCidadeConcluida();
 
-        if (progressoCidade.getMissoesVencidas() >= progressoCidade.getMissoesNecessarias()) {
-            progressoCidade.setCidadeConcluida(true);
+        if (!cidadeJaEstavaConcluida) {
+            int novoTotal = progressoCidade.getMissoesVencidas() + 1;
+
+            if (novoTotal > progressoCidade.getMissoesNecessarias()) {
+                novoTotal = progressoCidade.getMissoesNecessarias();
+            }
+
+            progressoCidade.setMissoesVencidas(novoTotal);
+
+            if (progressoCidade.getMissoesVencidas() >= progressoCidade.getMissoesNecessarias()) {
+                progressoCidade.setCidadeConcluida(true);
+            }
+
+            progressoCidadeRepository.save(progressoCidade);
         }
-
-        progressoCidadeRepository.save(progressoCidade);
 
         Cidade proximaCidade = null;
 
@@ -138,12 +159,18 @@ public class ProgressoService {
 
         String mensagem;
 
-        if (progressoCidade.isCidadeConcluida() && proximaCidade != null) {
+        if (cidadeJaEstavaConcluida) {
+            mensagem = "Missão concluída. A cidade já estava concluída; o progresso continua em "
+                    + progressoCidade.getMissoesVencidas()
+                    + "/"
+                    + progressoCidade.getMissoesNecessarias()
+                    + ".";
+        } else if (progressoCidade.isCidadeConcluida() && proximaCidade != null) {
             mensagem = "Você venceu missões suficientes nesta cidade. Próxima cidade liberada: "
                     + proximaCidade.getNome()
                     + ".";
         } else if (progressoCidade.isCidadeConcluida()) {
-            mensagem = "Você venceu missões suficientes nesta cidade. Não há próxima cidade comum; o caminho final está aberto.";
+            mensagem = "Você venceu missões suficientes nesta cidade. O caminho para o desafio final está aberto.";
         } else {
             mensagem = "Progresso da cidade atualizado: "
                     + progressoCidade.getMissoesVencidas()

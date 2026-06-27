@@ -1,6 +1,7 @@
 package com.reinosdoveu.dto;
 
 import com.reinosdoveu.entity.Combate;
+import com.reinosdoveu.enums.Elemento;
 import com.reinosdoveu.enums.StatusCombate;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,6 +24,8 @@ public class CombateResponse {
 
     private int vidaCriatura;
 
+    private int manaHeroi;
+
     private int turnoAtual;
 
     private int turnosMaximos;
@@ -36,6 +39,14 @@ public class CombateResponse {
     private int ouroGanho;
 
     private int nivelHeroi;
+
+    private String habilidadeUsada;
+
+    private Elemento elemento;
+
+    private String animacao;
+
+    private String som;
 
     private String mensagemProgresso;
 

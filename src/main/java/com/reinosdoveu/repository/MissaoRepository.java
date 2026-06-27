@@ -11,4 +11,6 @@ public interface MissaoRepository extends JpaRepository<Missao, Long> {
     List<Missao> findByCidadeId(Long cidadeId);
 
     Optional<Missao> findByTitulo(String titulo);
+
+    Optional<Missao> findFirstByMissaoFinalTrue();
 }
