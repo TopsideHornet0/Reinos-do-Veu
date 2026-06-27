@@ -1,6 +1,6 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.CriaturaResponse;
+import com.reinosdoveu.dto.response.CriaturaResponse;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.repository.CriaturaRepository;
 import org.springframework.stereotype.Service;

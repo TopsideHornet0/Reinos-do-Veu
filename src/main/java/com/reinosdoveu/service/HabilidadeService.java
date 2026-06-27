@@ -1,6 +1,6 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.HabilidadeResponse;
+import com.reinosdoveu.dto.response.HabilidadeResponse;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.repository.HabilidadeRepository;
 import com.reinosdoveu.repository.HeroiRepository;

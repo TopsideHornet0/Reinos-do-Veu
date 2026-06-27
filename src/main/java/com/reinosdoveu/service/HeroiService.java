@@ -1,7 +1,7 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.enums.ClasseHeroi;
 import com.reinosdoveu.repository.HeroiRepository;
@@ -37,6 +37,7 @@ public class HeroiService {
         heroi.setOuro(0);
 
         aplicarAtributosIniciais(heroi);
+        aplicarArmaInicial(heroi);
 
         Heroi salvo = heroiRepository.save(heroi);
 
@@ -47,6 +48,7 @@ public class HeroiService {
         return heroiRepository.findAll()
                 .stream()
                 .map(this::garantirAtributosNovos)
+                .map(this::garantirArmaInicial)
                 .map(HeroiResponse::new)
                 .toList();
     }
@@ -57,6 +59,7 @@ public class HeroiService {
         return heroiRepository.findByJogadorId(jogadorId)
                 .stream()
                 .map(this::garantirAtributosNovos)
+                .map(this::garantirArmaInicial)
                 .map(HeroiResponse::new)
                 .toList();
     }
@@ -65,6 +68,7 @@ public class HeroiService {
         Heroi heroi = buscarEntidadePorId(heroiId);
 
         garantirAtributosNovos(heroi);
+        garantirArmaInicial(heroi);
 
         heroi.setVidaAtual(heroi.getVidaMaxima());
         heroi.setManaAtual(heroi.getManaMaxima());
@@ -78,7 +82,10 @@ public class HeroiService {
         Heroi heroi = heroiRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Herói não encontrado com ID: " + id));
 
-        return garantirAtributosNovos(heroi);
+        heroi = garantirAtributosNovos(heroi);
+        heroi = garantirArmaInicial(heroi);
+
+        return heroi;
     }
 
     private void validarJogadorSeInformado(Long jogadorId) {
@@ -137,51 +144,91 @@ public class HeroiService {
         return heroi;
     }
 
+    private Heroi garantirArmaInicial(Heroi heroi) {
+        if (heroi.getArmaAtual() != null && !heroi.getArmaAtual().isBlank()) {
+            return heroi;
+        }
+
+        aplicarArmaInicial(heroi);
+
+        return heroiRepository.save(heroi);
+    }
+
     private void aplicarAtributosIniciais(Heroi heroi) {
         ClasseHeroi classe = heroi.getClasse();
 
-        if (classe == ClasseHeroi.CAVALEIRO) {
-            heroi.setVidaMaxima(120);
-            heroi.setVidaAtual(120);
-            heroi.setManaMaxima(35);
-            heroi.setManaAtual(35);
-            heroi.setForca(18);
+        if (classe == ClasseHeroi.CAVALEIRO_DO_VEU || classe == ClasseHeroi.CAVALEIRO) {
+            heroi.setVidaMaxima(130);
+            heroi.setVidaAtual(130);
+            heroi.setManaMaxima(40);
+            heroi.setManaAtual(40);
+            heroi.setForca(16);
             heroi.setAgilidade(8);
-            heroi.setInteligencia(5);
-            heroi.setCarisma(6);
-            heroi.setDefesa(14);
-            heroi.setPoderMagico(3);
+            heroi.setInteligencia(6);
+            heroi.setCarisma(8);
+            heroi.setDefesa(18);
+            heroi.setPoderMagico(4);
+            heroi.setResistenciaMagica(12);
+            return;
+        }
+
+        if (classe == ClasseHeroi.ARQUEIRA_SOMBRIA) {
+            heroi.setVidaMaxima(90);
+            heroi.setVidaAtual(90);
+            heroi.setManaMaxima(60);
+            heroi.setManaAtual(60);
+            heroi.setForca(10);
+            heroi.setAgilidade(20);
+            heroi.setInteligencia(9);
+            heroi.setCarisma(8);
+            heroi.setDefesa(8);
+            heroi.setPoderMagico(6);
             heroi.setResistenciaMagica(8);
             return;
         }
 
-        if (classe == ClasseHeroi.LADINO) {
-            heroi.setVidaMaxima(90);
-            heroi.setVidaAtual(90);
-            heroi.setManaMaxima(45);
-            heroi.setManaAtual(45);
-            heroi.setForca(12);
-            heroi.setAgilidade(18);
-            heroi.setInteligencia(8);
-            heroi.setCarisma(10);
-            heroi.setDefesa(8);
-            heroi.setPoderMagico(4);
-            heroi.setResistenciaMagica(6);
+        if (classe == ClasseHeroi.MAGA_RUNICA || classe == ClasseHeroi.MAGO) {
+            heroi.setVidaMaxima(75);
+            heroi.setVidaAtual(75);
+            heroi.setManaMaxima(120);
+            heroi.setManaAtual(120);
+            heroi.setForca(5);
+            heroi.setAgilidade(8);
+            heroi.setInteligencia(22);
+            heroi.setCarisma(9);
+            heroi.setDefesa(5);
+            heroi.setPoderMagico(24);
+            heroi.setResistenciaMagica(16);
             return;
         }
 
-        if (classe == ClasseHeroi.MAGO) {
-            heroi.setVidaMaxima(75);
-            heroi.setVidaAtual(75);
-            heroi.setManaMaxima(110);
-            heroi.setManaAtual(110);
-            heroi.setForca(5);
-            heroi.setAgilidade(8);
-            heroi.setInteligencia(20);
-            heroi.setCarisma(8);
-            heroi.setDefesa(5);
-            heroi.setPoderMagico(22);
-            heroi.setResistenciaMagica(14);
+        if (classe == ClasseHeroi.BARBARO_DAS_MONTANHAS) {
+            heroi.setVidaMaxima(150);
+            heroi.setVidaAtual(150);
+            heroi.setManaMaxima(35);
+            heroi.setManaAtual(35);
+            heroi.setForca(24);
+            heroi.setAgilidade(7);
+            heroi.setInteligencia(5);
+            heroi.setCarisma(6);
+            heroi.setDefesa(12);
+            heroi.setPoderMagico(2);
+            heroi.setResistenciaMagica(9);
+            return;
+        }
+
+        if (classe == ClasseHeroi.LADINO_DAS_CINZAS || classe == ClasseHeroi.LADINO) {
+            heroi.setVidaMaxima(85);
+            heroi.setVidaAtual(85);
+            heroi.setManaMaxima(55);
+            heroi.setManaAtual(55);
+            heroi.setForca(11);
+            heroi.setAgilidade(22);
+            heroi.setInteligencia(9);
+            heroi.setCarisma(10);
+            heroi.setDefesa(7);
+            heroi.setPoderMagico(5);
+            heroi.setResistenciaMagica(7);
             return;
         }
 
@@ -212,6 +259,82 @@ public class HeroiService {
             heroi.setDefesa(10);
             heroi.setPoderMagico(18);
             heroi.setResistenciaMagica(18);
+            return;
         }
+
+        aplicarAtributosPadrao(heroi);
+    }
+
+    private void aplicarArmaInicial(Heroi heroi) {
+        ClasseHeroi classe = heroi.getClasse();
+
+        heroi.setEstagioArma(1);
+
+        if (classe == ClasseHeroi.CAVALEIRO_DO_VEU || classe == ClasseHeroi.CAVALEIRO) {
+            heroi.setArmaAtual("Espada do Juramento");
+            heroi.setEvolucaoArma("Espada do Juramento → Lâmina do Primeiro Selo → Espada do Véu Desperto");
+            heroi.setImagemSugerida("heroi_cavaleiro_do_veu");
+            return;
+        }
+
+        if (classe == ClasseHeroi.ARQUEIRA_SOMBRIA) {
+            heroi.setArmaAtual("Arco da Lua Partida");
+            heroi.setEvolucaoArma("Arco da Lua Partida → Arco das Sombras Silenciosas → Arco do Eclipse");
+            heroi.setImagemSugerida("heroi_arqueira_sombria");
+            return;
+        }
+
+        if (classe == ClasseHeroi.MAGA_RUNICA || classe == ClasseHeroi.MAGO) {
+            heroi.setArmaAtual("Cajado de Lunária");
+            heroi.setEvolucaoArma("Cajado de Lunária → Cajado das Runas Partidas → Cajado do Véu Arcano");
+            heroi.setImagemSugerida("heroi_maga_runica");
+            return;
+        }
+
+        if (classe == ClasseHeroi.BARBARO_DAS_MONTANHAS) {
+            heroi.setArmaAtual("Machado de Pedra Negra");
+            heroi.setEvolucaoArma("Machado de Pedra Negra → Machado Vulcânico → Machado Quebra-Selos");
+            heroi.setImagemSugerida("heroi_barbaro_das_montanhas");
+            return;
+        }
+
+        if (classe == ClasseHeroi.LADINO_DAS_CINZAS || classe == ClasseHeroi.LADINO) {
+            heroi.setArmaAtual("Adagas da Cinza Fria");
+            heroi.setEvolucaoArma("Adagas da Cinza Fria → Adagas do Sussurro → Adagas da Noite Eterna");
+            heroi.setImagemSugerida("heroi_ladino_das_cinzas");
+            return;
+        }
+
+        if (classe == ClasseHeroi.BARDO) {
+            heroi.setArmaAtual("Alaúde da Coragem");
+            heroi.setEvolucaoArma("Alaúde da Coragem");
+            heroi.setImagemSugerida("heroi_bardo");
+            return;
+        }
+
+        if (classe == ClasseHeroi.CLERIGO) {
+            heroi.setArmaAtual("Símbolo Sagrado");
+            heroi.setEvolucaoArma("Símbolo Sagrado");
+            heroi.setImagemSugerida("heroi_clerigo");
+            return;
+        }
+
+        heroi.setArmaAtual("Arma Inicial");
+        heroi.setEvolucaoArma("Arma Inicial");
+        heroi.setImagemSugerida("heroi_generico");
+    }
+
+    private void aplicarAtributosPadrao(Heroi heroi) {
+        heroi.setVidaMaxima(100);
+        heroi.setVidaAtual(100);
+        heroi.setManaMaxima(50);
+        heroi.setManaAtual(50);
+        heroi.setForca(10);
+        heroi.setAgilidade(10);
+        heroi.setInteligencia(10);
+        heroi.setCarisma(10);
+        heroi.setDefesa(10);
+        heroi.setPoderMagico(5);
+        heroi.setResistenciaMagica(5);
     }
 }

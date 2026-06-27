@@ -1,9 +1,9 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
-import com.reinosdoveu.dto.JogadorRequest;
-import com.reinosdoveu.dto.JogadorResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.request.JogadorRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
+import com.reinosdoveu.dto.response.JogadorResponse;
 import com.reinosdoveu.enums.ClasseHeroi;
 import com.reinosdoveu.service.HeroiService;
 import com.reinosdoveu.service.JogadorService;

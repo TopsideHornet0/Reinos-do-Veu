@@ -1,7 +1,8 @@
 package com.reinosdoveu;
 
 import com.reinosdoveu.controller.LoreController;
-import com.reinosdoveu.dto.IntroducaoJogoResponse;
+import com.reinosdoveu.dto.response.IntroducaoJogoResponse;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

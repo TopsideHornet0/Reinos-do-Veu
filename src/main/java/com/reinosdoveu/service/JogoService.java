@@ -1,11 +1,11 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.CampanhaStatusResponse;
-import com.reinosdoveu.dto.CombateEstadoResponse;
-import com.reinosdoveu.dto.HabilidadeResponse;
-import com.reinosdoveu.dto.HeroiResponse;
-import com.reinosdoveu.dto.JogoResumoResponse;
-import com.reinosdoveu.dto.MissaoResponse;
+import com.reinosdoveu.dto.response.CampanhaStatusResponse;
+import com.reinosdoveu.dto.response.CombateEstadoResponse;
+import com.reinosdoveu.dto.response.HabilidadeResponse;
+import com.reinosdoveu.dto.response.HeroiResponse;
+import com.reinosdoveu.dto.response.JogoResumoResponse;
+import com.reinosdoveu.dto.response.MissaoResponse;
 import com.reinosdoveu.entity.Combate;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.enums.StatusCombate;

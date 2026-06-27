@@ -1,8 +1,8 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.CampanhaStatusResponse;
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.response.CampanhaStatusResponse;
+import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.entity.Missao;
@@ -107,7 +107,7 @@ class CampanhaStatusTests {
         CampanhaStatusResponse status = campanhaService.buscarStatus(heroi.getId());
 
         assertNotNull(status);
-        assertEquals("Bosque de Narth", status.getCidadeAtualNome());
+        assertEquals("Eldran", status.getCidadeAtualNome());
 
         assertEquals(0, status.getMissoesVencidas());
         assertEquals(5, status.getMissoesNecessarias());

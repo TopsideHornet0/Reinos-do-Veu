@@ -1,8 +1,8 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
-import com.reinosdoveu.dto.ProgressoResultadoResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
+import com.reinosdoveu.dto.response.ProgressoResultadoResponse;
 import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Missao;
@@ -122,7 +122,7 @@ class ProgressoCampanhaTests {
         HeroiResponse heroi = criarHeroi("Eldric, o Conquistador");
 
         Cidade valdoria = buscarCidade("Valdoria");
-        Cidade bosque = buscarCidade("Bosque de Narth");
+        Cidade bosque = buscarCidade("Eldran");
         Criatura goblin = buscarCriatura("Goblin Saqueador");
 
         List<Missao> missoes = new ArrayList<>();
@@ -150,7 +150,7 @@ class ProgressoCampanhaTests {
         assertEquals(5, ultimoResultado.getMissoesNecessarias());
         assertTrue(ultimoResultado.isCidadeConcluida());
         assertEquals(bosque.getId(), ultimoResultado.getProximaCidadeId());
-        assertEquals("Bosque de Narth", ultimoResultado.getProximaCidadeLiberada());
+        assertEquals("Eldran", ultimoResultado.getProximaCidadeLiberada());
     }
 
     @Test

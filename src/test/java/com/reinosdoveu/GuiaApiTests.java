@@ -1,7 +1,8 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.GuiaApiResponse;
 import org.junit.jupiter.api.Test;
+
+import com.reinosdoveu.dto.response.GuiaApiResponse;
 
 import static org.junit.jupiter.api.Assertions.*;
 

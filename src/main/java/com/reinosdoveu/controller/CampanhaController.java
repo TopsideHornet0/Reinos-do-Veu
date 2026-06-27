@@ -1,6 +1,6 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.CampanhaStatusResponse;
+import com.reinosdoveu.dto.response.CampanhaStatusResponse;
 import com.reinosdoveu.service.CampanhaService;
 import org.springframework.web.bind.annotation.*;
 

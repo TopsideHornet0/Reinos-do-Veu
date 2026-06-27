@@ -1,10 +1,11 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.IntroducaoCenaResponse;
-import com.reinosdoveu.dto.IntroducaoJogoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
+
+import com.reinosdoveu.dto.response.IntroducaoCenaResponse;
+import com.reinosdoveu.dto.response.IntroducaoJogoResponse;
 
 import java.util.List;
 

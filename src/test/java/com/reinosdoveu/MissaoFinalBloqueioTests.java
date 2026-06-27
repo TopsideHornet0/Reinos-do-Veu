@@ -1,7 +1,7 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Missao;

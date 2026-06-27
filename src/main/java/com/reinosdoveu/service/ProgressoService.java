@@ -1,6 +1,6 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.ProgressoResultadoResponse;
+import com.reinosdoveu.dto.response.ProgressoResultadoResponse;
 import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Heroi;
 import com.reinosdoveu.entity.Missao;

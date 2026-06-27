@@ -1,10 +1,10 @@
 package com.reinosdoveu;
 
-import com.reinosdoveu.dto.CombateEstadoResponse;
-import com.reinosdoveu.dto.CombateResponse;
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
-import com.reinosdoveu.dto.IniciarCombateRequest;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.request.IniciarCombateRequest;
+import com.reinosdoveu.dto.response.CombateEstadoResponse;
+import com.reinosdoveu.dto.response.CombateResponse;
+import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.enums.ClasseHeroi;
 import com.reinosdoveu.enums.StatusCombate;

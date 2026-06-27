@@ -1,7 +1,7 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.LoginRequest;
-import com.reinosdoveu.dto.LoginResponse;
+import com.reinosdoveu.dto.request.LoginRequest;
+import com.reinosdoveu.dto.response.LoginResponse;
 import com.reinosdoveu.service.AutenticacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

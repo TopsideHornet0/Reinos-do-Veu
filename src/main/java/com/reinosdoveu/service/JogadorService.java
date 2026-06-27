@@ -1,8 +1,8 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.HeroiResponse;
-import com.reinosdoveu.dto.JogadorRequest;
-import com.reinosdoveu.dto.JogadorResponse;
+import com.reinosdoveu.dto.request.JogadorRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
+import com.reinosdoveu.dto.response.JogadorResponse;
 import com.reinosdoveu.entity.Jogador;
 import com.reinosdoveu.repository.HeroiRepository;
 import com.reinosdoveu.repository.JogadorRepository;

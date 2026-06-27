@@ -1,6 +1,6 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.MissaoResponse;
+import com.reinosdoveu.dto.response.MissaoResponse;
 import com.reinosdoveu.service.MissaoService;
 import org.springframework.web.bind.annotation.*;
 

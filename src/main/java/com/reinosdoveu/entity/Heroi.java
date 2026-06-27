@@ -40,4 +40,13 @@ public class Heroi {
 
     private int poderMagico;
     private int resistenciaMagica;
+
+    private String armaAtual;
+
+    private int estagioArma;
+
+    @Column(length = 1000)
+    private String evolucaoArma;
+
+    private String imagemSugerida;
 }

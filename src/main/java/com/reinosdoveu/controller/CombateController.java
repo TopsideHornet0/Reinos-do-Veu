@@ -1,10 +1,10 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.AcaoCombateRequest;
-import com.reinosdoveu.dto.CombateEstadoResponse;
-import com.reinosdoveu.dto.CombateResponse;
-import com.reinosdoveu.dto.IniciarCombateRequest;
-import com.reinosdoveu.dto.UsarHabilidadeRequest;
+import com.reinosdoveu.dto.request.AcaoCombateRequest;
+import com.reinosdoveu.dto.request.IniciarCombateRequest;
+import com.reinosdoveu.dto.request.UsarHabilidadeRequest;
+import com.reinosdoveu.dto.response.CombateEstadoResponse;
+import com.reinosdoveu.dto.response.CombateResponse;
 import com.reinosdoveu.service.CombateService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

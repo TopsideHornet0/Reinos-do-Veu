@@ -1,7 +1,7 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.HeroiRequest;
-import com.reinosdoveu.dto.HeroiResponse;
+import com.reinosdoveu.dto.request.HeroiRequest;
+import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.service.HeroiService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

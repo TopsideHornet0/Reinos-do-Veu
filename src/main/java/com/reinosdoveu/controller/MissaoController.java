@@ -1,8 +1,8 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.CombateResponse;
-import com.reinosdoveu.dto.IniciarMissaoRequest;
-import com.reinosdoveu.dto.MissaoResponse;
+import com.reinosdoveu.dto.request.IniciarMissaoRequest;
+import com.reinosdoveu.dto.response.CombateResponse;
+import com.reinosdoveu.dto.response.MissaoResponse;
 import com.reinosdoveu.service.MissaoService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

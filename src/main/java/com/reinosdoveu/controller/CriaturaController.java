@@ -1,6 +1,6 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.CriaturaResponse;
+import com.reinosdoveu.dto.response.CriaturaResponse;
 import com.reinosdoveu.service.CriaturaService;
 import org.springframework.web.bind.annotation.*;
 

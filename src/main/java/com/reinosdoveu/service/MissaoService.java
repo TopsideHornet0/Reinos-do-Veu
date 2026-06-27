@@ -1,9 +1,9 @@
 package com.reinosdoveu.service;
 
-import com.reinosdoveu.dto.CombateResponse;
-import com.reinosdoveu.dto.IniciarCombateRequest;
-import com.reinosdoveu.dto.IniciarMissaoRequest;
-import com.reinosdoveu.dto.MissaoResponse;
+import com.reinosdoveu.dto.request.IniciarCombateRequest;
+import com.reinosdoveu.dto.request.IniciarMissaoRequest;
+import com.reinosdoveu.dto.response.CombateResponse;
+import com.reinosdoveu.dto.response.MissaoResponse;
 import com.reinosdoveu.entity.Cidade;
 import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Heroi;

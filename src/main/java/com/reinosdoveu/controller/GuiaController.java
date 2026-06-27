@@ -1,10 +1,11 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.GuiaApiResponse;
-import com.reinosdoveu.dto.PassoGuiaResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
+
+import com.reinosdoveu.dto.response.GuiaApiResponse;
+import com.reinosdoveu.dto.response.PassoGuiaResponse;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.HabilidadeResponse;
+import com.reinosdoveu.dto.response.HabilidadeResponse;
 import com.reinosdoveu.service.HabilidadeService;
 import org.springframework.web.bind.annotation.*;
 

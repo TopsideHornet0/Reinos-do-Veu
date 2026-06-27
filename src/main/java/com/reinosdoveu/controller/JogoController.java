@@ -1,6 +1,6 @@
 package com.reinosdoveu.controller;
 
-import com.reinosdoveu.dto.JogoResumoResponse;
+import com.reinosdoveu.dto.response.JogoResumoResponse;
 import com.reinosdoveu.service.JogoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
