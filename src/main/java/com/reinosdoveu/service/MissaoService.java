@@ -28,6 +28,7 @@ public class MissaoService {
     private final HeroiRepository heroiRepository;
     private final CombateService combateService;
     private final ProgressoService progressoService;
+    private final MissaoOrdemService missaoOrdemService;
 
     public MissaoService(
             MissaoRepository missaoRepository,
@@ -35,7 +36,8 @@ public class MissaoService {
             CriaturaRepository criaturaRepository,
             HeroiRepository heroiRepository,
             CombateService combateService,
-            ProgressoService progressoService
+            ProgressoService progressoService,
+            MissaoOrdemService missaoOrdemService
     ) {
         this.missaoRepository = missaoRepository;
         this.cidadeRepository = cidadeRepository;
@@ -43,6 +45,7 @@ public class MissaoService {
         this.heroiRepository = heroiRepository;
         this.combateService = combateService;
         this.progressoService = progressoService;
+        this.missaoOrdemService = missaoOrdemService;
     }
 
     public List<MissaoResponse> listarPorCidade(Long cidadeId, Long heroiId) {
@@ -253,4 +256,5 @@ public class MissaoService {
         return heroiRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Herói não encontrado com ID: " + id));
     }
+
 }
