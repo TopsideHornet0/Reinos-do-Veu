@@ -90,6 +90,11 @@ public class MissaoService {
         Cidade cidade = buscarCidade(missao.getCidadeId());
         Heroi heroi = buscarHeroi(request.getHeroiId());
 
+        missaoOrdemService.validarMissaoPodeSerIniciadaNaOrdem(
+                heroi.getId(),
+                missao
+        );
+
         progressoService.validarCidadeDesbloqueada(heroi, cidade);
         validarNivelMissao(heroi, missao);
         progressoService.validarMissaoPodeSerIniciada(heroi.getId(), missao);
@@ -163,6 +168,41 @@ public class MissaoService {
             );
             return;
         }
+        if (missao.isMissaoFinal()) {
+    if (progressoMissao != null && progressoMissao.getStatus() == StatusProgressoMissao.CONCLUIDA) {
+        response.setDisponivel(false);
+        response.setBloqueada(false);
+        response.setMotivoBloqueio("Missão já concluída por esse herói.");
+        return;
+    }
+
+    try {
+        missaoOrdemService.validarMissaoPodeSerIniciadaNaOrdem(
+                heroi.getId(),
+                missao
+        );
+    } catch (RuntimeException erro) {
+        bloquear(response, erro.getMessage());
+        return;
+    }
+
+    if (heroi.getNivel() < missao.getNivelRecomendado()) {
+        bloquear(
+                response,
+                "Missão bloqueada. Seu herói está no nível "
+                        + heroi.getNivel()
+                        + ", mas essa missão recomenda nível "
+                        + missao.getNivelRecomendado()
+                        + "."
+        );
+        return;
+    }
+
+    response.setDisponivel(true);
+    response.setBloqueada(false);
+    response.setMotivoBloqueio(null);
+    return;
+}
 
         if (!progressoService.cidadeDesbloqueada(heroi, cidade)) {
             bloquear(
@@ -195,25 +235,14 @@ public class MissaoService {
             return;
         }
 
-        if (missao.isMissaoFinal()) {
-            ProgressoCidade progressoCidade = progressoService.buscarOuCriarProgressoCidade(
+        try {
+            missaoOrdemService.validarMissaoPodeSerIniciadaNaOrdem(
                     heroi.getId(),
-                    cidade.getId()
+                    missao
             );
-
-            if (!progressoCidade.isCidadeConcluida()) {
-                bloquear(
-                        response,
-                        "Missão final bloqueada. Vença "
-                                + progressoCidade.getMissoesNecessarias()
-                                + " missões em "
-                                + cidade.getNome()
-                                + " antes de enfrentar "
-                                + response.getCriaturaNome()
-                                + "."
-                );
-                return;
-            }
+        } catch (RuntimeException erro) {
+            bloquear(response, erro.getMessage());
+            return;
         }
 
         response.setDisponivel(true);
@@ -256,5 +285,4 @@ public class MissaoService {
         return heroiRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Herói não encontrado com ID: " + id));
     }
-
 }

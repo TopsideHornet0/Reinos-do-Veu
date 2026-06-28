@@ -4,11 +4,9 @@ import com.reinosdoveu.dto.request.HeroiRequest;
 import com.reinosdoveu.dto.response.HeroiResponse;
 import com.reinosdoveu.dto.response.MissaoResponse;
 import com.reinosdoveu.entity.Cidade;
-import com.reinosdoveu.entity.Criatura;
 import com.reinosdoveu.entity.Missao;
 import com.reinosdoveu.enums.ClasseHeroi;
 import com.reinosdoveu.repository.CidadeRepository;
-import com.reinosdoveu.repository.CriaturaRepository;
 import com.reinosdoveu.repository.MissaoRepository;
 import com.reinosdoveu.service.HeroiService;
 import com.reinosdoveu.service.MissaoService;
@@ -35,84 +33,115 @@ class MissaoDisponibilidadeTests {
     private MissaoService missaoService;
 
     @Autowired
-    private ProgressoService progressoService;
-
-    @Autowired
     private CidadeRepository cidadeRepository;
-
-    @Autowired
-    private CriaturaRepository criaturaRepository;
 
     @Autowired
     private MissaoRepository missaoRepository;
 
+    @Autowired
+    private ProgressoService progressoService;
+
     @Test
-    void deveMostrarMissaoFinalBloqueadaEnquantoCidadeNaoFoiConcluida() {
+    void deveMostrarPrimeiraMissaoDeValdoriaDisponivelParaHeroiNovo() {
+        HeroiResponse heroi = criarHeroi();
+        Cidade valdoria = buscarCidade("Valdoria");
+
+        List<MissaoResponse> missoes = missaoService.listarPorCidade(
+                valdoria.getId(),
+                heroi.getId()
+        );
+
+        MissaoResponse primeiraMissao = buscarMissaoResponse(missoes, "Os Sinos na Névoa");
+
+        assertTrue(primeiraMissao.isDisponivel());
+        assertFalse(primeiraMissao.isBloqueada());
+        assertFalse(primeiraMissao.isConcluida());
+        assertNull(primeiraMissao.getMotivoBloqueio());
+    }
+
+    @Test
+    void deveMostrarSegundaMissaoDeValdoriaBloqueadaParaHeroiNovo() {
+        HeroiResponse heroi = criarHeroi();
+        Cidade valdoria = buscarCidade("Valdoria");
+
+        List<MissaoResponse> missoes = missaoService.listarPorCidade(
+                valdoria.getId(),
+                heroi.getId()
+        );
+
+        MissaoResponse segundaMissao = buscarMissaoResponse(missoes, "A Estrada dos Mercadores");
+
+        assertFalse(segundaMissao.isDisponivel());
+        assertTrue(segundaMissao.isBloqueada());
+        assertFalse(segundaMissao.isConcluida());
+        assertTrue(segundaMissao.getMotivoBloqueio().contains("A próxima missão correta é"));
+        assertTrue(segundaMissao.getMotivoBloqueio().contains("Os Sinos na Névoa"));
+    }
+
+    @Test
+    void deveMostrarMissaoFinalBloqueadaEnquantoOitoRegioesNaoForamConcluidas() {
         HeroiResponse heroi = criarHeroi();
 
-        Cidade valdoria = cidadeRepository.findByNome("Valdoria")
-                .orElseThrow();
+        Missao missaoFinal = missaoRepository.findFirstByMissaoFinalTrue()
+                .orElseThrow(() -> new RuntimeException("Missão final não encontrada."));
 
-        Criatura goblin = criaturaRepository.findByNome("Goblin Saqueador")
-                .orElseThrow();
-
-        Missao missaoFinal = criarMissaoFinalDeTeste(valdoria, goblin);
-
-        MissaoResponse responseBloqueada = missaoService.buscarPorId(
+        MissaoResponse response = missaoService.buscarPorId(
                 missaoFinal.getId(),
                 heroi.getId()
         );
 
-        assertFalse(responseBloqueada.isDisponivel());
-        assertTrue(responseBloqueada.isBloqueada());
-        assertTrue(responseBloqueada.getMotivoBloqueio().contains("Missão final bloqueada"));
+        assertFalse(response.isDisponivel());
+        assertTrue(response.isBloqueada());
+        assertFalse(response.isConcluida());
+        assertTrue(response.getMotivoBloqueio().contains("Malakar"));
+        assertTrue(response.getMotivoBloqueio().contains("bloqueada"));
+    }
 
-        List<Missao> missoesComuns = missaoRepository.findByCidadeId(valdoria.getId())
-                .stream()
-                .filter(missao -> !missao.isMissaoFinal())
-                .limit(5)
-                .toList();
+    @Test
+    void deveMostrarMissaoConcluidaComoNaoDisponivelENaoBloqueada() {
+        HeroiResponse heroi = criarHeroi();
 
-        for (Missao missao : missoesComuns) {
-            progressoService.registrarVitoriaMissao(
-                    heroi.getId(),
-                    valdoria.getId(),
-                    missao.getId()
-            );
-        }
+        Missao primeiraMissao = buscarMissao("Os Sinos na Névoa");
 
-        MissaoResponse responseLiberada = missaoService.buscarPorId(
-                missaoFinal.getId(),
+        progressoService.registrarVitoriaMissao(
+                heroi.getId(),
+                primeiraMissao.getCidadeId(),
+                primeiraMissao.getId()
+        );
+
+        MissaoResponse response = missaoService.buscarPorId(
+                primeiraMissao.getId(),
                 heroi.getId()
         );
 
-        assertTrue(responseLiberada.isDisponivel());
-        assertFalse(responseLiberada.isBloqueada());
-        assertNull(responseLiberada.getMotivoBloqueio());
+        assertFalse(response.isDisponivel());
+        assertFalse(response.isBloqueada());
+        assertTrue(response.isConcluida());
+        assertEquals("Missão já concluída por esse herói.", response.getMotivoBloqueio());
     }
 
     private HeroiResponse criarHeroi() {
         HeroiRequest request = new HeroiRequest();
-        request.setNome("Guardião de Valdoria");
-        request.setClasse(ClasseHeroi.CAVALEIRO);
+        request.setNome("Luke do Véu");
+        request.setClasse(ClasseHeroi.CAVALEIRO_DO_VEU);
 
         return heroiService.criar(request);
     }
 
-    private Missao criarMissaoFinalDeTeste(Cidade cidade, Criatura criatura) {
-        Missao missao = new Missao();
+    private Cidade buscarCidade(String nome) {
+        return cidadeRepository.findByNome(nome)
+                .orElseThrow(() -> new RuntimeException("Cidade não encontrada no teste: " + nome));
+    }
 
-        missao.setTitulo("Teste - Boss de Valdoria");
-        missao.setDescricao("Missão final criada apenas para teste automático.");
-        missao.setCidadeId(cidade.getId());
-        missao.setCriaturaId(criatura.getId());
-        missao.setNivelRecomendado(1);
-        missao.setXpRecompensa(200);
-        missao.setOuroRecompensa(50);
-        missao.setMissaoFinal(true);
-        missao.setFinalBom("Você venceu o boss de teste.");
-        missao.setFinalRuim("Você perdeu para o boss de teste.");
+    private Missao buscarMissao(String titulo) {
+        return missaoRepository.findByTitulo(titulo)
+                .orElseThrow(() -> new RuntimeException("Missão não encontrada no teste: " + titulo));
+    }
 
-        return missaoRepository.save(missao);
+    private MissaoResponse buscarMissaoResponse(List<MissaoResponse> missoes, String titulo) {
+        return missoes.stream()
+                .filter(missao -> missao.getTitulo().equals(titulo))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Missão não encontrada na resposta: " + titulo));
     }
 }
